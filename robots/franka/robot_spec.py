@@ -54,7 +54,7 @@ FRANKA_DASHBOARD_SPEC: DashboardSpec = {
                 "name": "task_id",
                 "kind": "integer",
                 "minimum": 0,
-                "suggestions": (0, 1),
+                "suggestions": tuple(sorted(FRANKA_TASKS)),
             },
         ),
         "display": "Franka task {task_id}",
@@ -121,12 +121,17 @@ def _add_cli_args(parser: argparse.ArgumentParser, use_dashboard: bool) -> None:
         choices=sorted(FRANKA_TASKS),
     )
     parser.add_argument("--env-endpoint", default=None)
+    parser.add_argument("--env-backend", choices=("rlinf", "c3po"), default="rlinf")
     add_am_args(parser, platform="franka")
     parser.add_argument("--robot-config", default=None)
 
 
 def _parse_config(args: argparse.Namespace) -> RunConfig:
     select_am(args, "franka")
+    if args.env_backend == "c3po":
+        from robots.franka.c3po_runtime import validate_args
+
+        validate_args(args)
     set_robot_config_path(args.robot_config)
     # Fail fast before servers/planner start when easy_handeye YAMLs are
     # missing (e.g. the calibration has not been run on this machine).
@@ -195,6 +200,10 @@ def _spawn_env_server(
     """
     if args.env_endpoint is not None:
         return None, make_rpc_client(args.env_endpoint)
+    if args.env_backend == "c3po":
+        from robots.franka.c3po_runtime import spawn_bridge
+
+        return spawn_bridge(args, output_dir, component="env")
     host, port = "127.0.0.1", pick_free_port()
     daemon = ProcessDaemon(
         name="franka_env_server",
@@ -210,6 +219,10 @@ def _spawn_vla_server(
     output_dir: Path,
 ) -> tuple[ProcessDaemon | None, RpcClient]:
     """Attach to an externally managed real-Franka VLA service."""
+    if args.env_backend == "c3po":
+        from robots.franka.c3po_runtime import spawn_bridge
+
+        return spawn_bridge(args, output_dir, component="vla")
     del output_dir
     return None, make_rpc_client(select_am(args, "franka").endpoint)
 
@@ -252,6 +265,10 @@ def _init_runtime(
         },
         "vla": lambda rpc: {"model": Pi05VLAClient(rpc, embodiment="franka")},
     }
+    if args.env_backend == "c3po":
+        from robots.franka.c3po_runtime import connect_env
+
+        connectors["env"] = lambda rpc: connect_env(rpc, args.task_id)
 
     owned_daemons: dict[str, ProcessDaemon] = {}
     pending: dict[str, tuple[ProcessDaemon | None, RpcClient]] = {}

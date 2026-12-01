@@ -24,7 +24,9 @@ docs/build/
 build/
 .claude/settings.json
 .venv/
+.venv-droid/
 /.codex-rpent-live/
 
 # Standalone calibration environment.
 .venv-calibration/
+tests/

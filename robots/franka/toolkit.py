@@ -49,6 +49,8 @@ class FrankaToolkit(Toolkit):
     ) -> None:
         runtime_kwargs = dict(runtime_kwargs)
         self.flash_options = runtime_kwargs.pop("flash_options", None)
+        self._cancel_motion = runtime_kwargs.pop("cancel_motion", None)
+        self._resume_motion = runtime_kwargs.pop("resume_motion", None)
         self._flash_solved = False
         recording_fingerprint = fingerprint()
         state = EnvState(Path(state_output_dir or get_output_dir()))
@@ -83,6 +85,20 @@ class FrankaToolkit(Toolkit):
     def solved(self) -> bool:
         """Return the operator-confirmed Flash replay outcome."""
         return self._flash_solved
+
+    def cancel_active_and_wait(self) -> None:
+        """Stop an interruptible station executor before draining tool workers."""
+        try:
+            if self._cancel_motion is not None:
+                self._cancel_motion()
+        finally:
+            super().cancel_active_and_wait()
+
+    def resume_calls(self) -> None:
+        """Explicitly resume station execution before admitting new tools."""
+        if self._resume_motion is not None:
+            self._resume_motion()
+        super().resume_calls()
 
     def refresh_flash_state(self) -> None:
         """Capture current cameras and TCP without a reset or motion."""

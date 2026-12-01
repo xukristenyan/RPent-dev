@@ -107,6 +107,7 @@ class FrankaPrimitives:
                 observation = dict(self.env.get_observation())
             observation["task_descriptions"] = prompt or self.task_description
             actions = self.model.predict(observation, options={"mode": "eval"})
+            self._check_cancelled()
             result = self.env.chunk_step(actions)
             chunk_results.append(result)
             if result.get("terminated") or result.get("truncated"):

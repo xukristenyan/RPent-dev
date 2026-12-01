@@ -34,6 +34,8 @@ WORKFLOW = (
     "Read the initial state and camera metadata.",
     "Build a conservative spatial plan from both camera views.",
     "Execute one bounded correction at a time and inspect the result.",
-    "For grasp tasks, open the gripper before calling vla_grasp near contact.",
+    "For ordinary-motion grasp tasks, use move_delta, rotate_delta, open_gripper, "
+    "and close_gripper. For VLA grasp tasks, open the gripper before calling "
+    "vla_grasp near contact.",
     "Finish only when the success evidence is visible and consistent with state.",
 )

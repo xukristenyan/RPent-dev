@@ -64,6 +64,60 @@ FRANKA_TASKS = {
             "Do not infer success from gripper position alone.",
         ),
     ),
+    2: FrankaTask(
+        name="blue_block_into_bowl",
+        instruction=(
+            "Pick up the blue block and drop it into the bowl using ordinary "
+            "motion and gripper tools only."
+        ),
+        success_criteria=(
+            "The blue block is visibly inside the bowl after release, "
+            "with the gripper clear of the bowl."
+        ),
+        constraints=(
+            "Do not call vla_grasp or reset the robot.",
+            "Keep translation commands at or below 0.02 m per call.",
+            "Keep rotation commands at or below 0.15 rad per call.",
+            "Use calibrated depth and back_project for metric localization; "
+            "do not guess distances from RGB alone.",
+            "Inspect both camera views after every action. Stop if localization "
+            "or motion feedback is unreliable.",
+            "Lift the block clear of the table and bowl rim before transporting "
+            "it; release above the bowl interior.",
+        ),
+    ),
+    3: FrankaTask(
+        name="blue_block_into_bowl_vla_grasp",
+        instruction=(
+            "Pick up the blue block and drop it into the bowl. Plan and execute "
+            "the approach, transport, and placement with ordinary motion and "
+            "gripper tools. Use vla_grasp to grasp the blue block."
+        ),
+        success_criteria=(
+            "The blue block is visibly inside the bowl after release, "
+            "with the gripper clear of the bowl."
+        ),
+        constraints=(
+            "Do not reset the robot.",
+            "Keep ordinary translation commands at or below 0.02 m per call.",
+            "Keep ordinary rotation commands at or below 0.15 rad per call.",
+            "Use calibrated depth and back_project for metric localization; "
+            "do not guess distances from RGB alone.",
+            "Reach a safe near-object staging pose with ordinary motion tools "
+            "and open the gripper before using VLA.",
+            "Call vla_grasp with prompt 'pick up the blue block' and max_chunks=1. "
+            "Inspect both camera views after each call; repeat only while "
+            "the grasp is incomplete and the scene remains safe.",
+            "If VLA is unavailable or fails, stop instead of substituting "
+            "an ordinary-tool grasp.",
+            "Confirm the block is held before transporting it. Use ordinary "
+            "motion and gripper tools for transport and placement, not VLA.",
+            "Inspect both camera views after every action. Stop if localization "
+            "or motion feedback is unreliable.",
+            "Lift the block clear of the table and bowl rim before transporting "
+            "it; release above the bowl interior.",
+        ),
+    ),
 }
 
 
